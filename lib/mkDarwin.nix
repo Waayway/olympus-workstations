@@ -1,10 +1,27 @@
+# The nix-darwin builder, rewritten the same way olympus-lib's lib/mkSystem.nix was:
+# closed over this repo's own nixpkgs/tools/builders/nixosModules (bound once in
+# flake.nix); this repo calls the returned function with its own `inputs` (so
+# `inputs.self`, `inputs.nixpkgs-unstable`, `inputs.opnix`, `inputs.lodestar`,
+# `inputs.nix-darwin` resolve to this repo's lock), its own `overlays` and
+# `extraModules` (modules/workstation.nix). `tools` is the merge of the lib's
+# generic tools (color, fleetFrom) and this repo's own (mkAppCategory, see
+# systems.nix) — mkDarwin only calls tools.color/tools.fleetFrom itself, but every
+# module gets the merged attrset as its `tools` specialArg.
 {
   nixpkgs,
-  overlays,
-  inputs,
   version,
   tools,
   builders,
+  nixosModules,
+}:
+{
+  inputs,
+  # The git URL the Lodestar agent on every host of the calling repo fetches its flake from.
+  repoUrl,
+  overlays ? [ ],
+  extraModules ? [ ],
+  extraSpecialArgs ? { },
+  extraHomeArgs ? { },
 }:
 name: hostAttrs:
 let
@@ -27,10 +44,10 @@ let
 
   machineConfig = machineOptions.config;
 
-  baseConfig = ../modules/system.nix;
-
   # Lodestar membership, role and location (modules/common/lodestar/): `fleet` in the host file.
-  fleet = tools.fleetFrom { inherit name machineOptions; };
+  fleet = tools.fleetFrom { inherit name machineOptions; } // {
+    inherit repoUrl;
+  };
 
   extraArgs = {
     inherit fleet;
@@ -61,7 +78,8 @@ let
     inherit tools;
     umport = builders.umport { lib = upkgs.lib; };
     importCurDir = builders.importCurDir upkgs.lib;
-  };
+  }
+  // extraSpecialArgs;
 
   systemFunc = inputs.nix-darwin.lib.darwinSystem;
 
@@ -71,7 +89,7 @@ let
         machineOptions.options.home-manager.enable
       else
         false
-    ) { isDarwin = true; })
+    ) ({ isDarwin = true; } // extraHomeArgs))
       user
       extraArgs;
 
@@ -92,12 +110,15 @@ systemFunc {
       system.primaryUser = user.name;
     }
 
-    baseConfig
+    nixosModules.common
 
     machineConfig
 
     inputs.opnix.darwinModules.default
     inputs.lodestar.darwinModules.default
+  ]
+  ++ extraModules
+  ++ [
     homeManager
   ];
 }
