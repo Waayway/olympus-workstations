@@ -49,6 +49,13 @@
     {
       inherit (systems) nixosConfigurations darwinConfigurations;
 
+      # The server's runtime host list for this repo (design doc 4.1): every host of
+      # this flake with the agent on, keyed by its agent hostName, with channel/role/
+      # location read straight from its host file's `fleet`.
+      lodestar.hosts = inputs.lodestar.lib.hostsFrom {
+        inherit (inputs.self) nixosConfigurations darwinConfigurations;
+      };
+
       # Evaluation check of Haru on hephaestus (tests/haru.nix): the unit exists
       # where the option is on, nothing wants it, it listens on loopback only, and
       # hosts without the option get none of it.
@@ -56,6 +63,16 @@
         pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
         inherit lib;
         inherit (inputs.self) nixosConfigurations;
+      };
+
+      # Evaluation check of lodestar.hosts (tests/lodestar-hosts.nix): the four real
+      # hosts list with the channel/role/location their own host file sets, and a
+      # synthetic non-member never appears.
+      checks.x86_64-linux.lodestar-hosts = import ./tests/lodestar-hosts.nix {
+        pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
+        inherit lib;
+        hostsFrom = inputs.lodestar.lib.hostsFrom;
+        inherit (inputs.self) nixosConfigurations darwinConfigurations;
       };
     };
 }

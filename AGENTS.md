@@ -26,8 +26,10 @@ work laptop (`14m2max`).
   "olympus-lib/<name>"` — one nixpkgs everywhere. This repo's own inputs:
   `nix-darwin`, `nix-homebrew` (+ `brew-src`, pinned to the Homebrew release
   that knows macOS 27), `nix-flatpak`, `companion-modules`. Outputs come from `systems.nix`
-  (`nixosConfigurations`, `darwinConfigurations`) plus a `checks.haru`
-  (Haru on hephaestus, `tests/haru.nix`).
+  (`nixosConfigurations`, `darwinConfigurations`), `lodestar.hosts` (the server's runtime
+  host list for this repo, `lodestar.lib.hostsFrom` over those two), plus
+  `checks.haru` (Haru on hephaestus, `tests/haru.nix`) and `checks.lodestar-hosts`
+  (`tests/lodestar-hosts.nix`).
 - `hosts/workstations/<name>.nix`: one file per machine, same format as before
   the split (`system`, `user`, `type`, `tags`, `channel`, `fleet`, `options`,
   `config`).
@@ -50,17 +52,22 @@ work laptop (`14m2max`).
   is the home-manager equivalent (`*_home.nix` files), passed as
   `extraHomeArgs.homeEntry`.
 - `modules/workstation/`: `apps darwin desktop development games gaming
-  hardware networking shell storage`. `apps/` is cross-platform
+  hardware lodestar networking shell storage`. `apps/` is cross-platform
   (`workstation.apps.<category>.enable`, single apps off with
   `workstation.apps.<category>.<app>.enable = false`); `darwin/` is
   Mac-specific (`darwin.*` options); `desktop/` is Hyprland/Quickshell/greetd
-  (Linux only).
+  (Linux only); `lodestar/token.nix` sets the one shared
+  `lodestar.agent.tokenFile` path every host of this repo uses (see "Lodestar"
+  below and `docs/lodestar.md`).
 - `wallpapers/`: referenced by `modules/workstation/desktop/wallpapers_home.nix`.
 - `pkgs/speech-cpp/`: not in nixpkgs, packaged locally for Haru
   (`modules/workstation/apps/haru.nix`, hephaestus); the overlay lives in
   `systems.nix`.
 - `docs/gaming.md`: hephaestus, Steam/Heroic/CachyOS-style tuning.
+- `docs/lodestar.md`: the shared token path, where its 1Password item lives,
+  and the exact commands to create and place it on a Mac and on Linux.
 - `tests/haru.nix`: evaluation check of Haru on hephaestus.
+- `tests/lodestar-hosts.nix`: evaluation check of `lodestar.hosts`.
 
 ## Rules (restated from `olympus-lib/AGENTS.md`; apply here too)
 
@@ -121,8 +128,16 @@ nix eval .#darwinConfigurations.apollo.config.system.stateVersion
 # (git_home.nix's default email vs. the host file's override), unrelated to
 # this repo; see Gotchas.
 nix eval .#darwinConfigurations.atlas.config.homebrew.enable
+nix eval --json .#lodestar.hosts
 nix flake check --no-build --keep-going
 ```
+
+`services.lodestar-agent.tokenFile` needs the new Lodestar's agent module (the pinned
+one doesn't declare it): until the lead bumps the `lodestar` input, evaluating any host
+of this repo plainly fails on "the option `services.lodestar-agent.tokenFile' does not
+exist" — override `--override-input lodestar git+file://...?rev=<new Lodestar main>`
+(and `olympus-lib`'s own `lodestar` input the same way) to check this repo's own changes
+meanwhile.
 
 - Derivation hashes change with every commit (`system.configurationRevision`
   embeds the git revision), so compare options, not `drvPath`s, to show a
@@ -173,3 +188,16 @@ Every host in the table above has `fleet.member = true` in its host file, so
 `https://github.com/Waayway/olympus-workstations` (passed to
 `mkSystem`/`mkDarwin` in `systems.nix`), so every agent on these four hosts
 fetches from here, not from `olympus-servers` or the old `nixos-config`.
+
+Its `tokenFile` (`olympus-lib`'s own `lodestar.agent.tokenFile` option, required of
+every fleet member) is the one path every host of this repo shares,
+`/var/lib/lodestar-agent/token`, set by `modules/workstation/lodestar/token.nix` (not
+per host file — none of these hosts has a secrets module to vary it by). The owner
+places the actual file by hand, per machine; see `docs/lodestar.md` for the exact
+commands and where its 1Password item lives.
+
+`flake.nix` also exports `lodestar.hosts` (`lodestar.lib.hostsFrom` over this repo's
+own `nixosConfigurations`/`darwinConfigurations`): the server's runtime list of these
+four hosts when `services.lodestar-server.repos.workstations.hostsFromFlake = true`
+points at this repo. `tests/lodestar-hosts.nix` (`checks.lodestar-hosts`) checks it
+lists exactly these four with the channel/role/location their own host files set.
