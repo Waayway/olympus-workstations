@@ -38,15 +38,6 @@
       url = "github:Waayway/companion-modules";
       inputs.nixpkgs.follows = "olympus-lib/nixpkgs";
     };
-
-    # github:Murzchnvok/rofi-collection 404s at HEAD (checked 2026-12-09, gone or
-    # renamed upstream); pinned to the exact revision the old nixos-config's
-    # flake.lock already had, which is still fetchable by rev. Needs a real fix
-    # (fork or replacement) before this repo goes public.
-    rofiThemeRepo = {
-      url = "github:Murzchnvok/rofi-collection?rev=f1f063f00403a292581375aff51981b4d14850b2";
-      flake = false;
-    };
   };
 
   outputs =

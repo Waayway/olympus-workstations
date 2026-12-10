@@ -25,8 +25,7 @@ work laptop (`14m2max`).
   `opnix`, `lodestar`, `nixvim`) behind `inputs.<name>.follows =
   "olympus-lib/<name>"` — one nixpkgs everywhere. This repo's own inputs:
   `nix-darwin`, `nix-homebrew` (+ `brew-src`, pinned to the Homebrew release
-  that knows macOS 27), `nix-flatpak`, `companion-modules`, `rofiThemeRepo`
-  (dead at HEAD, see Gotchas). Outputs come from `systems.nix`
+  that knows macOS 27), `nix-flatpak`, `companion-modules`. Outputs come from `systems.nix`
   (`nixosConfigurations`, `darwinConfigurations`) plus a `checks.haru`
   (Haru on hephaestus, `tests/haru.nix`).
 - `hosts/workstations/<name>.nix`: one file per machine, same format as before
@@ -161,11 +160,7 @@ nix flake check --no-build --keep-going
   forces that option path (`.config.system.stateVersion` and similar narrow
   evals are fine); fix by changing the host file's override to
   `lib.mkForce "thijs@vriend.studio"`.
-- **`rofiThemeRepo` (`github:Murzchnvok/rofi-collection`) 404s at HEAD**
-  (checked 2026-12-09) — the upstream repo looks renamed or removed.
-  `flake.nix` pins it to the exact revision the old `nixos-config`'s
-  `flake.lock` already had (still fetchable by rev). Needs a real fix (fork or
-  replacement) before this repo goes public.
+- **The rofi theme is generated**, not an input: `desktop/hyprland/rofi_home.nix` writes `~/.config/rofi/theme.rasi` from the Tokyo Night palette (`tools/color.nix` in `olympus-lib`). The old input (`Murzchnvok/rofi-collection`) is gone upstream, and nixpkgs ships no Tokyo Night rofi theme. Check a change with `rofi -theme <file> -dump-theme` (a broken theme prints "Failed to parse theme").
 - **`tidaluna` was dropped.** It had no reference anywhere in
   `modules/workstation/apps/media.nix` or elsewhere in the old `nixos-config`
   — confirmed dead by grep, not carried into this repo's inputs.

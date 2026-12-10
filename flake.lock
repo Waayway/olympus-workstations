@@ -469,23 +469,6 @@
         "type": "github"
       }
     },
-    "rofiThemeRepo": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1664792203,
-        "narHash": "sha256-s1ENTByJuWlL1gYuWgcrNQ+2McLucDjGUwgXBYAwAW4=",
-        "owner": "Murzchnvok",
-        "repo": "rofi-collection",
-        "rev": "f1f063f00403a292581375aff51981b4d14850b2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Murzchnvok",
-        "repo": "rofi-collection",
-        "rev": "f1f063f00403a292581375aff51981b4d14850b2",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "companion-modules": "companion-modules",
@@ -520,8 +503,7 @@
         "opnix": [
           "olympus-lib",
           "opnix"
-        ],
-        "rofiThemeRepo": "rofiThemeRepo"
+        ]
       }
     },
     "systems": {
