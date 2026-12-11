@@ -193,11 +193,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797009394,
-        "narHash": "sha256-HyZJRw5cUPS7mqNDA83VrMy8/ZOSxpzL5oh9o/45OlE=",
+        "lastModified": 1797012003,
+        "narHash": "sha256-QsXHV9DEen4dGeSiezgW9u0WftO6Ym8wB7XnG7i0MSw=",
         "owner": "Waayway",
         "repo": "lodestar",
-        "rev": "6cf3dc9d6e29a70af5f632c2f318c7c0fc7dadf1",
+        "rev": "2482e694270c91b7a345e1e2bf8ab3349e716c39",
         "type": "github"
       },
       "original": {
@@ -433,11 +433,11 @@
         "opnix": "opnix"
       },
       "locked": {
-        "lastModified": 1797009412,
-        "narHash": "sha256-i0iIl6woeICbXk3rgZCUOL+y8p/ByGyqSkieg/GY0Yc=",
+        "lastModified": 1797012022,
+        "narHash": "sha256-ypCs9UUpqn7VwdPZvwJ2Iu0pHVcGPI46wMs5X3Pgrpc=",
         "owner": "Waayway",
         "repo": "olympus-lib",
-        "rev": "5514d44b3f2183992bef7c03bf747240d95be70b",
+        "rev": "8e78b7b23030b08b6d3afeefb842d5d449fde25a",
         "type": "github"
       },
       "original": {
