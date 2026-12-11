@@ -54,6 +54,11 @@
       # location read straight from its host file's `fleet`.
       lodestar.hosts = inputs.lodestar.lib.hostsFrom {
         inherit (inputs.self) nixosConfigurations darwinConfigurations;
+        # The tailnet's MagicDNS domain, as in olympus-servers: every member gets a
+        # `dnsName` (`<hostName>.<tailnet>`), the Tailscale identity the server matches
+        # peers by. Without it the server refuses the whole list ("host X has no
+        # Tailscale identity").
+        tailnet = "tail41ca60.ts.net";
       };
 
       # Evaluation check of Haru on hephaestus (tests/haru.nix): the unit exists
