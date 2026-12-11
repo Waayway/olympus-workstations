@@ -65,6 +65,15 @@
         inherit (inputs.self) nixosConfigurations;
       };
 
+      # Evaluation check of fw-fanctrl on hermes (tests/fw-fanctrl.nix): the option is
+      # declared by our own module, not nixpkgs' IFD-carrying one, the unit renders
+      # with our strategies, and hosts without the option get none of it.
+      checks.x86_64-linux.fw-fanctrl = import ./tests/fw-fanctrl.nix {
+        pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
+        inherit lib;
+        inherit (inputs.self) nixosConfigurations;
+      };
+
       # Evaluation check of lodestar.hosts (tests/lodestar-hosts.nix): the four real
       # hosts list with the channel/role/location their own host file sets, and a
       # synthetic non-member never appears.
