@@ -123,10 +123,7 @@ New files must be `git add`ed before the flake can see them.
 nix eval .#nixosConfigurations.hermes.config.system.build.toplevel.drvPath
 nix eval .#nixosConfigurations.hephaestus.config.system.build.toplevel.drvPath
 nix eval .#darwinConfigurations.apollo.config.system.stateVersion
-# atlas: evaluate .config, not .system.drvPath or anything that forces
-# home-manager.users.thijsvanwaaij.programs.git -- known pre-existing conflict
-# (git_home.nix's default email vs. the host file's override), unrelated to
-# this repo; see Gotchas.
+nix eval .#darwinConfigurations.atlas.system.drvPath
 nix eval .#darwinConfigurations.atlas.config.homebrew.enable
 nix eval --json .#lodestar.hosts
 nix flake check --no-build --keep-going
@@ -165,16 +162,7 @@ meanwhile.
   `com.apple.universalaccess` needs Full Disk Access for the terminal.
 - **Shell on atlas:** zsh (no word-splitting of `$VAR`; use arrays), GNU `sed`
   (`sed -i` without `''`).
-- **atlas fails today evaluating its home-manager git settings**, a
-  pre-existing conflict (not introduced by this repo, confirmed identical on
-  the old `nixos-config`): `modules/workstation/shell/git_home.nix` sets
-  `programs.git.settings.user.email` as the fleet default, and atlas's own
-  host file overrides it to `thijs@vriend.studio` with a plain assignment
-  instead of `lib.mkForce`/`lib.mkDefault`, so the module system sees two
-  conflicting definitions at the same priority. Harmless as long as nothing
-  forces that option path (`.config.system.stateVersion` and similar narrow
-  evals are fine); fix by changing the host file's override to
-  `lib.mkForce "thijs@vriend.studio"`.
+- **The git email is per host**: `modules/workstation/shell/git_home.nix` sets the fleet default with `lib.mkDefault`, and atlas's host file overrides it (`thijs@vriend.studio`) with a plain assignment. (Before this was `mkDefault`, atlas failed to evaluate its whole system on a conflict between the two; fixed.)
 - **The rofi theme is generated**, not an input: `desktop/hyprland/rofi_home.nix` writes `~/.config/rofi/theme.rasi` from the Tokyo Night palette (`tools/color.nix` in `olympus-lib`). The old input (`Murzchnvok/rofi-collection`) is gone upstream, and nixpkgs ships no Tokyo Night rofi theme. Check a change with `rofi -theme <file> -dump-theme` (a broken theme prints "Failed to parse theme").
 - **`tidaluna` was dropped.** It had no reference anywhere in
   `modules/workstation/apps/media.nix` or elsewhere in the old `nixos-config`
