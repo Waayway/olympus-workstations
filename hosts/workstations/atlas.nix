@@ -21,7 +21,7 @@
     home-manager.enable = true;
 
     darwin = {
-      thermalforge.enable = true;
+      boreas.enable = true;
       homebrew.removeUndeclared = "zap";
       debloat.enable = true;
     };

@@ -86,7 +86,7 @@ work laptop (`14m2max`).
   - Feature modules declare `options.<category>.<module>.enable` and wrap
     their config in `lib.mkIf config.<category>.<module>.enable`.
 - **macOS-only options are `darwin.*`** (`darwin.debloat`,
-  `darwin.thermalforge.enable`, `darwin.homebrew.removeUndeclared`).
+  `darwin.boreas.enable`, `darwin.homebrew.removeUndeclared`).
 - **Host files are thin:** identity, which modules/categories are enabled
   (`options`), and a few per-host values in `config`. No package lists, casks
   or macOS settings in host files; shared modules are the defaults.
@@ -158,8 +158,7 @@ meanwhile.
   `hyprland/config/lua/monitors.lua` + `monitor_policy.lua`.
 - **nix-darwin activation order:** system settings → Homebrew →
   post-activation → home-manager. If Homebrew fails, home-manager never runs.
-  ThermalForge compiles from source and needs the full Xcode app. Writing
-  `com.apple.universalaccess` needs Full Disk Access for the terminal.
+  Writing `com.apple.universalaccess` needs Full Disk Access for the terminal.
 - **Shell on atlas:** zsh (no word-splitting of `$VAR`; use arrays), GNU `sed`
   (`sed -i` without `''`).
 - **The git email is per host**: `modules/workstation/shell/git_home.nix` sets the fleet default with `lib.mkDefault`, and atlas's host file overrides it (`thijs@vriend.studio`) with a plain assignment. (Before this was `mkDefault`, atlas failed to evaluate its whole system on a conflict between the two; fixed.)
