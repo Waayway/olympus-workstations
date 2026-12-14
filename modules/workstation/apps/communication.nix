@@ -4,7 +4,10 @@ tools.mkAppCategory args {
   apps = {
     discord = {
       linux = [ pkgs.discord ];
-      darwinPkgs = [ pkgs.discord ];
+      # The nixpkgs darwin build adds the Discord modules into the .app after signing,
+      # so macOS reports "Discord.app is damaged" (invalid sealed resources). The cask
+      # ships Discord's own signed, notarised app.
+      darwinCasks = [ "discord" ];
     };
     telegram = {
       linux = [ pkgs.telegram-desktop ];
