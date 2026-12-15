@@ -16,6 +16,14 @@
 --     $XDG_RUNTIME_DIR/hypr/primary-monitor-hdr holds 1 when that monitor has
 --     `hdr = true` in monitors.lua, else 0; ScopeBuddy's scb.conf
 --     (games/scopebuddy_home.nix) starts gamescope with HDR on from it.
+--   * HDR tweaks: monitors with `hdr = true` can be tuned live from the bar's
+--     system popover (Quickshell, services/Hdr.qml): HDR on/off (`cm`), SDR
+--     brightness and SDR saturation (how the desktop and other SDR content look
+--     in HDR mode). Quickshell calls the global monitor_tweak() through
+--     `hyprctl dispatch`; the values are kept in
+--     $XDG_STATE_HOME/hypr/monitor-tweaks.lua (over monitors.lua, survives
+--     reloads and reboots), and the HDR monitors that are connected, with their
+--     values, are written to $XDG_RUNTIME_DIR/hypr/hdr-monitors.json for the bar.
 --   * No workspace belongs to a monitor: every workspace can be shown on every
 --     monitor, and a workspace opens on the monitor you are on. The one default is
 --     the gaming workspace, which opens on the primary (large) monitor, where
@@ -28,6 +36,18 @@ local M = {}
 local MONITOR_KEYS = {
     "mode", "position", "scale", "bitdepth", "cm", "sdr_min_luminance", "sdr_max_luminance",
     "sdrbrightness", "sdrsaturation", "transform", "vrr", "mirror",
+    "min_luminance", "max_luminance", "max_avg_luminance", "sdr_eotf", "supports_hdr",
+}
+-- Fields a calibration profile may set (hdr-tonemapper's export, see M.setup).
+local PROFILE_KEYS = {
+    "cm", "min_luminance", "max_luminance", "max_avg_luminance", "sdr_min_luminance",
+    "sdr_max_luminance", "sdrbrightness", "sdrsaturation",
+}
+-- What the bar may change on an `hdr = true` monitor, with the allowed range.
+local TWEAKS = {
+    cm = { values = { hdr = true, hdredid = true, srgb = true, auto = true } },
+    sdrbrightness = { min = 0.25, max = 5 },
+    sdrsaturation = { min = 0, max = 3 },
 }
 -- The gaming workspace (rules.lua, Super+G). Its glyph is the same as in rules.lua.
 local GAMING_WORKSPACE = "󰊴"
@@ -96,6 +116,104 @@ local function write_file(path, text)
         f:close()
         os.rename(path .. ".tmp", path)
     end
+end
+
+local function state_dir()
+    local base = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
+    return base .. "/hypr"
+end
+
+local function tweaks_path()
+    return state_dir() .. "/monitor-tweaks.lua"
+end
+
+-- { acer = { cm = "hdr", sdrbrightness = 1.2 }, ... }; a broken file counts as empty.
+local function read_tweaks()
+    local ok, t = pcall(dofile, tweaks_path())
+    if ok and type(t) == "table" then
+        return t
+    end
+    return {}
+end
+
+local function save_tweaks()
+    os.execute("mkdir -p '" .. state_dir() .. "'")
+    local lines = { "-- Written by monitor_policy.lua (bar HDR settings). Delete to go back to monitors.lua.", "return {" }
+    for _, e in ipairs(config.list) do
+        if e.hdr then
+            local fields = {}
+            for _, k in ipairs({ "cm", "sdrbrightness", "sdrsaturation" }) do
+                local v = e[k]
+                if type(v) == "string" then
+                    fields[#fields + 1] = string.format("%s = %q", k, v)
+                elseif type(v) == "number" then
+                    fields[#fields + 1] = string.format("%s = %s", k, v)
+                end
+            end
+            lines[#lines + 1] = string.format("    [%q] = { %s },", e.name, table.concat(fields, ", "))
+        end
+    end
+    lines[#lines + 1] = "}"
+    write_file(tweaks_path(), table.concat(lines, "\n"))
+end
+
+local function json_string(v)
+    return '"' .. tostring(v):gsub('[%c"\\]', function(c)
+        return string.format("\\u%04x", c:byte())
+    end) .. '"'
+end
+
+-- The connected `hdr = true` monitors and their current tweak values, for the bar.
+local function publish_hdr()
+    local items = {}
+    for _, m in ipairs(hl.get_monitors()) do
+        local e = entry_for(m)
+        if e and e.hdr then
+            items[#items + 1] = string.format(
+                '{"name":%s,"output":%s,"cm":%s,"sdrbrightness":%s,"sdrsaturation":%s}',
+                json_string(e.name),
+                json_string(m.name),
+                json_string(e.cm or "auto"),
+                tostring(e.sdrbrightness or 1),
+                tostring(e.sdrsaturation or 1)
+            )
+        end
+    end
+    local dir = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr"
+    write_file(dir .. "/hdr-monitors.json", "[" .. table.concat(items, ",") .. "]")
+end
+
+-- Called by the bar: `hyprctl dispatch 'monitor_tweak("acer", "sdrbrightness", 1.2)'`.
+-- Applies the value to the monitor's rule, keeps it, and returns a no-op dispatcher
+-- (hyprctl dispatch wants one).
+local function tweak(name, key, value)
+    local done = hl.dsp.event("monitor-tweak>>" .. tostring(name))
+    local rule = TWEAKS[key]
+    local e
+    for _, x in ipairs(config.list) do
+        if x.name == name and x.hdr then
+            e = x
+        end
+    end
+    if not e or not rule then
+        return done
+    end
+    if rule.values then
+        if not rule.values[value] then
+            return done
+        end
+    else
+        value = tonumber(value)
+        if not value then
+            return done
+        end
+        value = math.max(rule.min, math.min(rule.max, math.floor(value * 100 + 0.5) / 100))
+    end
+    e[key] = value
+    hl.monitor(spec("desc:" .. e.desc, e))
+    save_tweaks()
+    publish_hdr()
+    return done
 end
 
 local function publish(m)
@@ -176,6 +294,7 @@ function M.refresh()
             candidates[#candidates + 1] = m
         end
     end
+    publish_hdr()
     if #candidates == 0 then
         return
     end
@@ -275,6 +394,38 @@ end
 
 function M.setup(monitors)
     config = monitors
+
+    -- Calibration profiles (hdr-tonemapper, ~/code/hdr-tonemapper): `hdr-tonemapper export
+    -- hyprland` writes $XDG_CONFIG_HOME/hdr-tonemapper/hyprland.lua, a table keyed by
+    -- monitor description. Its values win over monitors.lua; the bar's tweaks win over both
+    -- (its SDR brightness is then a multiplier on the profile's SDR white).
+    local cfg_home = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+    local ok, profiles = pcall(dofile, cfg_home .. "/hdr-tonemapper/hyprland.lua")
+    if ok and type(profiles) == "table" then
+        for _, e in ipairs(config.list) do
+            local p = profiles[e.desc]
+            if type(p) == "table" then
+                for _, k in ipairs(PROFILE_KEYS) do
+                    if p[k] ~= nil then
+                        e[k] = p[k]
+                    end
+                end
+            end
+        end
+    end
+
+    -- Values set from the bar win over monitors.lua and the profile.
+    local tweaks = read_tweaks()
+    for _, e in ipairs(config.list) do
+        if e.hdr and type(tweaks[e.name]) == "table" then
+            for k in pairs(TWEAKS) do
+                if tweaks[e.name][k] ~= nil then
+                    e[k] = tweaks[e.name][k]
+                end
+            end
+        end
+    end
+    _G.monitor_tweak = tweak
 
     hl.monitor(spec("", config.fallback))
     for _, e in ipairs(config.list) do

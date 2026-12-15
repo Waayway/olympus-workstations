@@ -81,11 +81,14 @@ Rectangle {
         }
     }
 
-    // Clicking anywhere else closes it.
+    // Clicking anywhere else closes it (not while a tray menu is open, see Tray).
     HyprlandFocusGrab {
-        active: root.open
+        active: root.open && !tray.menuOpen
         windows: [popup, root.QsWindow.window]
-        onCleared: root.open = false
+        onCleared: {
+            if (!tray.menuOpen)
+                root.open = false;
+        }
     }
 
     PopupWindow {
@@ -146,6 +149,54 @@ Rectangle {
                         icon: "\u{f00e0}" // brightness-6
                         value: Brightness.value
                         onMoved: v => Brightness.set(v)
+                    }
+                }
+
+                // HDR monitors (monitors.lua `hdr = true`): on/off and how SDR
+                // content (the desktop) looks in HDR mode. The Repeater runs over the
+                // names only, so value changes don't rebuild the card mid-drag.
+                Repeater {
+                    model: Hdr.names
+
+                    Card {
+                        id: hdrCard
+                        required property string modelData
+                        readonly property var v: Hdr.values[modelData] ?? {}
+                        readonly property bool on: v.cm === "hdr" || v.cm === "hdredid"
+                        readonly property real brightness: v.sdrbrightness ?? 1
+                        readonly property real saturation: v.sdrsaturation ?? 1
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            CardTitle {
+                                Layout.fillWidth: true
+                                text: `\u{f0379}  HDR  ·  ${hdrCard.modelData}`
+                            }
+                            Chip {
+                                text: hdrCard.on ? "On" : "Off"
+                                selected: hdrCard.on
+                                onClicked: Hdr.setHdr(hdrCard.modelData, !hdrCard.on)
+                            }
+                        }
+                        // Ranges as in monitor_policy.lua: brightness 0.25–5×, saturation 0–3×.
+                        SliderRow {
+                            Layout.fillWidth: true
+                            visible: hdrCard.on
+                            icon: "\u{f00e0}" // brightness-6
+                            value: (hdrCard.brightness - 0.25) / 4.75
+                            valueText: `${hdrCard.brightness.toFixed(2)}×`
+                            onMoved: v => Hdr.set(hdrCard.modelData, "sdrbrightness", Math.round((0.25 + v * 4.75) * 20) / 20)
+                            onIconClicked: Hdr.set(hdrCard.modelData, "sdrbrightness", 1)
+                        }
+                        SliderRow {
+                            Layout.fillWidth: true
+                            visible: hdrCard.on
+                            icon: "\u{f03d8}" // palette
+                            value: hdrCard.saturation / 3
+                            valueText: `${hdrCard.saturation.toFixed(2)}×`
+                            onMoved: v => Hdr.set(hdrCard.modelData, "sdrsaturation", Math.round(v * 3 * 20) / 20)
+                            onIconClicked: Hdr.set(hdrCard.modelData, "sdrsaturation", 1)
+                        }
                     }
                 }
 
@@ -248,6 +299,7 @@ Rectangle {
                     spacing: 8
 
                     Tray {
+                        id: tray
                         Layout.leftMargin: 6
                     }
                     Item {

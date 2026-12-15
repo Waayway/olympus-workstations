@@ -1,5 +1,6 @@
 {
   lib,
+  pkgs,
   osConfig ? null,
   hostPlatform,
   ...
@@ -38,8 +39,13 @@
 # for one game. No vk-hdr-layer or ENABLE_HDR_WSI: Mesa has it built in, and the layer
 # breaks gamescope.
 #
+# Mouse: --force-grab-cursor keeps gamescope in relative mouse mode all the time, instead of
+# switching with the game's cursor visibility (which drops or jumps the cursor in some games).
+#
 # Per-game arguments: AppID/<steam appid>.conf is sourced after scb.conf, so it can append
 # to $command. The ones below are managed; other AppID files are left to ScopeBuddy.
+# ~/.config/scopebuddy/local.conf, if it exists, is sourced at the end of scb.conf and is
+# not managed: a place to try settings without a rebuild.
 lib.optionalAttrs hostPlatform.isLinux {
   config = lib.mkIf (osConfig != null && (osConfig.programs.games.enable or false)) {
     xdg.configFile."scopebuddy/scb.conf".text = ''
@@ -55,7 +61,7 @@ lib.optionalAttrs hostPlatform.isLinux {
         SCB_AUTO_RES=1
         SCB_AUTO_HDR=1
         SCB_AUTO_VRR=0
-        SCB_GAMESCOPE_ARGS="--mangoapp -f -O $primary --adaptive-sync"
+        SCB_GAMESCOPE_ARGS="--mangoapp -f --force-grab-cursor -O $primary --adaptive-sync"
         if [ "$hdr" = 1 ]; then
           SCB_GAMESCOPE_ARGS="$SCB_GAMESCOPE_ARGS --hdr-enabled"
           export DXVK_HDR=1
@@ -64,22 +70,63 @@ lib.optionalAttrs hostPlatform.isLinux {
         SCB_AUTO_RES=0
         SCB_AUTO_HDR=0
         SCB_AUTO_VRR=0
-        SCB_GAMESCOPE_ARGS="--mangoapp -f"
+        SCB_GAMESCOPE_ARGS="--mangoapp -f --force-grab-cursor"
       fi
 
       # gamemode for every game; it wraps the game inside gamescope, not gamescope itself.
       if command -v gamemoderun >/dev/null; then
         command="gamemoderun $command"
       fi
+
+      # OptiScaler, installed per game with OptiTux (games/modding.nix): OptiTux copies it
+      # next to the game's exe under a DLL name the game loads (dxgi.dll unless picked
+      # otherwise) and records that name in optiscaler_manifest.json. Wine still loads its
+      # own builtin DLL of that name, so the native one is preferred here for any .exe in
+      # the command that has a manifest beside it. AppID confs that change the exe call
+      # this again. Uninstalling in OptiTux removes the manifest, and with it the override.
+      scb_optiscaler() {
+        local arg dir dll
+        eval "set -- $command"
+        for arg in "$@"; do
+          case "$arg" in *.exe | *.EXE) ;; *) continue ;; esac
+          dir="''${arg%/*}"
+          [ -f "$dir/optiscaler_manifest.json" ] || continue
+          dll="$(sed -n 's/.*"injection_dll": *"\([^"]*\)\.dll".*/\1/p' "$dir/optiscaler_manifest.json")"
+          [ -n "$dll" ] || continue
+          case ";$WINEDLLOVERRIDES;" in *";$dll=n,b;"*) continue ;; esac
+          export WINEDLLOVERRIDES="''${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}$dll=n,b"
+        done
+      }
+      scb_optiscaler
+
+      # Unmanaged, for trying things without a rebuild (PROTON_LOG=1, extra flags).
+      if [ -f "$HOME/.config/scopebuddy/local.conf" ]; then
+        . "$HOME/.config/scopebuddy/local.conf"
+      fi
     '';
 
-    # Baldur's Gate 3: straight into the game, past the Larian launcher. The Script
+    # Baldur's Gate 3: straight into the game without the Larian launcher or gamemode, with the load order
+    # written just before (Limo's own BG3 deployer writes an outdated modsettings.lsx). The Script
     # Extender is bin/DWrite.dll (deployed by Limo, games/modding.nix); Wine has its own
     # DWrite, so the native one has to be preferred or the extender never loads.
     xdg.configFile."scopebuddy/AppID/1086940.conf".text = ''
       # Managed by NixOS (modules/workstation/games/scopebuddy_home.nix).
       export WINEDLLOVERRIDES="''${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}DWrite=n,b"
-      command="$command --skip-launcher"
+      # No gamemode: it pins games to the X3D cache cores (12 of 24 CPUs), and Wine then
+      # rejects the all-CPU affinity mask Wwise sets on its audio threads. Wwise drops the
+      # thread it already started, so the game either crashes ~3 s in or runs without sound.
+      command="''${command#gamemoderun }"
+      # Start bin/bg3_dx11.exe (DirectX 11; bg3.exe is Vulkan) directly: the Larian
+      # launcher (.NET) crashes under Proton, and when it goes down before the game has
+      # detached, gamescope takes the game with it. DirectX 11 rather than Vulkan for
+      # OptiScaler, whose Vulkan support is the weakest.
+      command="''${command//Launcher\/LariLauncher.exe/bin\/bg3_dx11.exe}"
+      scb_optiscaler
+      # Load order: write modsettings.lsx from the mods Limo deployed (games/modding.nix).
+      if [ -f "$HOME/limo/bg3-loadorder.py" ]; then
+        ${pkgs.python3}/bin/python3 "$HOME/limo/bg3-loadorder.py" write \
+          >"$HOME/limo/bg3-loadorder.log" 2>&1 || true
+      fi
     '';
   };
 }

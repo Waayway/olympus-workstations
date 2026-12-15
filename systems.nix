@@ -12,12 +12,13 @@ let
   # from (modules/common/lodestar/agent.nix, through olympus-lib's `fleet`).
   repoUrl = "https://github.com/Waayway/olympus-workstations";
 
-  # speech-cpp (modules/workstation/apps/haru.nix, hephaestus): not in nixpkgs,
-  # packaged locally (pkgs/speech-cpp, out of modules/ so umport doesn't pick it
-  # up as a module).
+  # Not in nixpkgs, packaged locally (pkgs/, out of modules/ so umport doesn't pick
+  # them up as modules): speech-cpp (modules/workstation/apps/haru.nix, hephaestus) and
+  # optitux (modules/workstation/games/modding.nix).
   overlays = [
     (final: _prev: {
       speech-cpp = final.callPackage ./pkgs/speech-cpp/package.nix { };
+      optitux = final.callPackage ./pkgs/optitux/package.nix { };
     })
   ];
 

@@ -8,14 +8,23 @@
 # Game modding on a workstation with games (`programs.games.enable`). Limo is the mod
 # manager (BG3 and others): native, open source, NexusMods API (updates, downloads) and
 # LOOT. Its desktop entry handles nxm:// links, so "Mod Manager Download" on NexusMods
-# opens it. BG3 runs the Windows build under Proton, with three Limo deployers (paths under
-# compatdata/1086940/pfx/drive_c/users/steamuser/AppData/Local/Larian Studios/Baldur's Gate 3):
-# a Case Matching Deployer for .pak mods into Mods/, one for bin/ and Data/ mods (Script
-# Extender, NativeModLoader, loose textures) into the game folder, and a Baldurs Gate 3
-# Deployer (source Mods/, target PlayerProfiles/Public) that writes the load order to
-# modsettings.lsx. ~/limo/bg3-loadorder.py sets these up and orders the mods.
+# opens it. BG3 runs the Windows build under Proton. Limo only places files, with two Case
+# Matching Deployers (hard links): .pak mods into the prefix's
+# AppData/Local/Larian Studios/Baldur's Gate 3/Mods/, and bin/ and Data/ mods (Script
+# Extender, NativeModLoader, loose textures) into the game folder. Limo's Baldurs Gate 3
+# Deployer is not used: it writes modsettings.lsx in a pre-Patch-7 format. Instead
+# ~/limo/bg3-loadorder.py writes it (categories, dependencies first) before every launch,
+# from ScopeBuddy (games/scopebuddy_home.nix), and as a tool in Limo.
+#
+# OptiTux (pkgs/optitux) installs OptiScaler per game, by hand: it lists the Steam,
+# Heroic and Lutris games, downloads OptiScaler releases and copies one into the game's
+# exe folder (originals backed up in OptiScalerBackup/). ScopeBuddy then sets the DLL
+# override that Wine needs for it (scb.conf), so no launch option changes.
 lib.optionalAttrs hostPlatform.isLinux {
   config = lib.mkIf (config.programs.games.enable && !hostPlatform.isServer) {
-    environment.systemPackages = [ pkgs.limo ];
+    environment.systemPackages = [
+      pkgs.limo
+      pkgs.optitux
+    ];
   };
 }

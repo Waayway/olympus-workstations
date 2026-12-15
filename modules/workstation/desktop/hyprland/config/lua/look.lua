@@ -25,6 +25,9 @@ return function(theme)
             enable_swallow = true,
             swallow_regex = "^(ghostty)$",
             disable_hyprland_logo = false,
+            -- A new hyprlock may take over when the old one died or lost its
+            -- connection; without this the session can only be ended.
+            allow_session_lock_restore = true,
         },
     })
 

@@ -4,100 +4,91 @@
   hostPlatform,
   ...
 }:
-let
-  # Tokyo Night Night, from the one palette (tools/color.nix in olympus-lib) that the bar,
-  # the terminal and the Hyprland config also use. Hex without '#' there, with it in rasi.
-  c = name: "#${color.${name}}";
-in
+# The rofi launcher theme (Super+Space and the bar's launcher button start
+# `rofi -show drun -theme ~/.config/rofi/theme.rasi`). It used to come from
+# Murzchnvok/rofi-collection (tokyonight), which is gone from GitHub; this is the same
+# layout with the colours from tools/color.nix.
 lib.optionalAttrs hostPlatform.isLinux {
   home.file.".config/rofi/theme.rasi".text = ''
-    * {
-      background:     ${c "bg"};
-      background-alt: ${c "bg_highlight"};
-      foreground:     ${c "fg"};
-      muted:          ${c "comment"};
-      accent:         ${c "blue"};
-      urgent:         ${c "red"};
-      active:         ${c "green"};
+    configuration {
+      font: "JetBrainsMono Nerd Font 10";
 
-      background-color: transparent;
-      text-color:       @foreground;
-      margin:           0;
-      padding:          0;
-      spacing:          0;
+      drun {
+        display-name: "";
+      }
+
+      run {
+        display-name: "";
+      }
+
+      window {
+        display-name: "";
+      }
+
+      timeout {
+        delay: 10;
+        action: "kb-cancel";
+      }
+    }
+
+    * {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      spacing: 0;
+
+      bg: #${color.bg};
+      bg-alt: #${color.bg_highlight};
+      fg: #${color.dark5};
+      fg-alt: #${color.fg_dark};
+
+      background-color: @bg;
+      text-color: @fg;
     }
 
     window {
-      width:            600px;
-      background-color: @background;
-      border:           2px;
-      border-color:     @accent;
-      border-radius:    10px;
+      transparency: "real";
+      width: 700px;
     }
 
     mainbox {
-      padding:  12px;
-      children: [ inputbar, listview ];
-      spacing:  10px;
+      children: [inputbar, listview];
     }
 
     inputbar {
-      padding:          8px 12px;
-      spacing:          8px;
-      border-radius:    6px;
-      background-color: @background-alt;
-      children:         [ prompt, entry ];
-    }
-
-    prompt {
-      text-color: @accent;
+      background-color: @bg-alt;
+      children: [prompt, entry];
     }
 
     entry {
-      placeholder:       "search";
-      placeholder-color: @muted;
+      background-color: inherit;
+      padding: 12px 3px;
+    }
+
+    prompt {
+      background-color: inherit;
+      padding: 12px;
     }
 
     listview {
-      lines:        8;
-      columns:      1;
-      fixed-height: false;
-      scrollbar:    false;
-      spacing:      4px;
+      lines: 8;
     }
 
     element {
-      padding:       8px 12px;
-      spacing:       8px;
-      border-radius: 6px;
-    }
-
-    element normal.normal, element alternate.normal {
-      background-color: transparent;
-      text-color:       @foreground;
-    }
-
-    element normal.urgent, element alternate.urgent {
-      text-color: @urgent;
-    }
-
-    element normal.active, element alternate.active {
-      text-color: @active;
-    }
-
-    element selected.normal, element selected.active, element selected.urgent {
-      background-color: @background-alt;
-      text-color:       @accent;
+      children: [element-icon, element-text];
     }
 
     element-icon {
-      size:           1.2em;
-      vertical-align: 0.5;
+      padding: 10px 10px;
+      size: 20px;
     }
 
     element-text {
-      text-color:     inherit;
-      vertical-align: 0.5;
+      padding: 10px 0;
+    }
+
+    element-text selected {
+      text-color: @fg-alt;
     }
   '';
 }

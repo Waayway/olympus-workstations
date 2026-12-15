@@ -9,6 +9,8 @@ RowLayout {
     property string icon
     property real value: 0 // 0..1
     property bool muted: false
+    // What the label at the right shows; a percentage by default.
+    property string valueText: `${Math.round(value * 100)}%`
     signal moved(real value)
     signal iconClicked
 
@@ -72,9 +74,9 @@ RowLayout {
     }
 
     Text {
-        Layout.preferredWidth: 40
+        Layout.preferredWidth: 48
         horizontalAlignment: Text.AlignRight
-        text: `${Math.round(root.value * 100)}%`
+        text: root.valueText
         color: Theme.fgDark
         font.family: Theme.font
         font.pixelSize: 13

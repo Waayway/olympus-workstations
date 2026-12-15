@@ -9,6 +9,12 @@ import Quickshell.Services.SystemTray
 RowLayout {
     id: root
 
+    // True while an item's menu is open. The menu is its own popup surface,
+    // so the system popover drops its focus grab meanwhile; otherwise the
+    // grab clears as soon as the menu takes focus, the popover closes and
+    // takes the menu with it.
+    property bool menuOpen: false
+
     spacing: 16
 
     Repeater {
@@ -27,6 +33,7 @@ RowLayout {
                 anchor.item: icon
                 anchor.edges: Edges.Bottom
                 anchor.gravity: Edges.Bottom
+                onClosed: root.menuOpen = false
             }
 
             MouseArea {
@@ -35,8 +42,10 @@ RowLayout {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: mouse => {
                     if (mouse.button === Qt.RightButton || icon.modelData.onlyMenu) {
-                        if (icon.modelData.hasMenu)
+                        if (icon.modelData.hasMenu) {
+                            root.menuOpen = true;
                             menu.open();
+                        }
                     } else {
                         icon.modelData.activate();
                     }
