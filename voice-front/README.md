@@ -105,3 +105,45 @@ know nothing else needs it).
   audio, like `bench-haru.sh`.
 - First runs download models (~5 GB PC, ~2.5 GB Mac); later runs are offline.
 - Nothing here is installed system-wide; models live in `~/.cache/voice-front-bench`.
+
+## Realtime server + compatibility probe
+
+Hermes's Discord voice would talk to the speech-to-speech server over the OpenAI
+Realtime protocol (WebSocket `/v1/realtime`, port 8765, **no auth**). `serve` binds
+to 127.0.0.1 by default (`--host`/`--port`, see upstream
+`arguments_classes/realtime_server_arguments.py`), so reaching it from iris needs
+an explicit bind plus a tailnet-only firewall hole.
+
+On the PC, one line (builds the venv on first run, starts llama-server for the LLM,
+then `speech-to-speech serve --host 0.0.0.0 --port 8765`; Ctrl+C stops both):
+
+```sh
+SERVE=1 bash voice-front/bench-speech-to-speech.sh
+```
+
+`HOST=<tailnet ip>` binds one address, `PORT=` changes the port. A hand-run server
+is only reachable from other tailnet machines if the NixOS firewall allows 8765 on
+`tailscale0`; the persistent way is the opt-in module option (default off), which
+runs the same thing as the `voice-front-realtime` systemd service and opens 8765 on
+`tailscale0` only:
+
+```nix
+workstation.voiceFront.realtime.enable = true;
+```
+
+Then, from any machine with nix (the wrapper builds `python312.withPackages
+[ websockets ]`; the shorter `nix shell nixpkgs#python312
+nixpkgs#python312Packages.websockets -c python ...` leaves python without the module):
+
+```sh
+voice-front/realtime-probe.sh ws://hephaestus.tail41ca60.ts.net:8765/v1/realtime
+```
+
+`realtime_probe.py` tries three handshakes (no subprotocol, `realtime`,
+`xai-client-secret.probe`), a Grok-shaped and a GA-shaped `session.update`, a
+`force_message` conversation item, a `response.create` with per-response
+instructions (counts audio deltas, captures the transcript and the `response.done`
+status) and one second of 16 kHz silence, then prints a table and a one-line JSON
+report. The first reply after a cold start loads models, so it waits up to
+`--response-timeout` (60 s). `python voice-front/test_realtime_probe.py` (same nix
+shell) tests it against local fake servers.
