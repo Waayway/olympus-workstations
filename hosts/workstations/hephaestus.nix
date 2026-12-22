@@ -43,6 +43,8 @@
     # Haru-4B on the 9070 XT, started by hand with `haru` or the launcher entry
     # (modules/workstation/apps/haru.nix); nothing runs until then.
     workstation.haru.enable = true;
+    # Speech shim on the same GPU/CPU stack the desk front uses; tailnet-only.
+    workstation.voiceFront.enable = true;
     workstation.autostart = [
       "steam -silent"
       "high-tide"
