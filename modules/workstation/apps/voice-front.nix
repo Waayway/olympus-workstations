@@ -50,6 +50,11 @@ lib.optionalAttrs hostPlatform.isLinux {
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
+      # A unit's PATH has neither: the wrapper runs `bash`, speech-api.sh runs `nix`.
+      path = [
+        pkgs.bash
+        config.nix.package
+      ];
       serviceConfig = {
         User = "waayway";
         ExecStart = run;
