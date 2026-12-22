@@ -53,6 +53,11 @@ Rectangle {
             color: Fan.temperature >= 70 ? Theme.red : Theme.yellow
         }
         ButtonIcon {
+            visible: VoiceFront.isOn(VoiceFront.realtime)
+            text: "\u{f036c}" // microphone: the Realtime server is up (and holding the GPU)
+            color: VoiceFront.realtime === "active" ? Theme.green : Theme.yellow
+        }
+        ButtonIcon {
             visible: Notifications.dnd
             text: "\u{f009b}" // bell-off
         }
@@ -263,6 +268,53 @@ Rectangle {
                                 dot: Fan.isDefault && Fan.strategy === modelData
                                 onClicked: Fan.use(modelData)
                             }
+                        }
+                    }
+                }
+
+                // Voice front on this PC (voice-front.nix): the speech-to-speech Realtime
+                // server holds the GPU, so it is a switch here, e.g. off while gaming.
+                // The shim is the speech for iris's Discord voice; off means no PC voice.
+                Card {
+                    visible: VoiceFront.available
+
+                    CardTitle {
+                        text: "\u{f036c}  Voice front"
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: VoiceFront.realtimeInstalled
+                        CardText {
+                            Layout.fillWidth: true
+                            text: "Realtime (speech-to-speech)"
+                        }
+                        CardText {
+                            visible: VoiceFront.realtime === "activating" || VoiceFront.realtime === "failed"
+                            text: VoiceFront.realtime === "failed" ? "failed" : "starting…"
+                            color: VoiceFront.realtime === "failed" ? Theme.red : Theme.yellow
+                        }
+                        Chip {
+                            text: VoiceFront.isOn(VoiceFront.realtime) ? "On" : "Off"
+                            selected: VoiceFront.isOn(VoiceFront.realtime)
+                            onClicked: VoiceFront.toggleRealtime()
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: VoiceFront.shimInstalled
+                        CardText {
+                            Layout.fillWidth: true
+                            text: "Speech shim (Discord voice)"
+                        }
+                        CardText {
+                            visible: VoiceFront.shim === "activating" || VoiceFront.shim === "failed"
+                            text: VoiceFront.shim === "failed" ? "failed" : "starting…"
+                            color: VoiceFront.shim === "failed" ? Theme.red : Theme.yellow
+                        }
+                        Chip {
+                            text: VoiceFront.isOn(VoiceFront.shim) ? "On" : "Off"
+                            selected: VoiceFront.isOn(VoiceFront.shim)
+                            onClicked: VoiceFront.toggleShim()
                         }
                     }
                 }
