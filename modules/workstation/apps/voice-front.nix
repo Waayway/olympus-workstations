@@ -3,12 +3,7 @@
 # Discord voice and the desk front can use the PC's GPU/CPU speech instead of
 # cloud providers. The venv and models live in the owner's cache (shared with
 # the bench scripts in voice-front/); the firewall keeps the port tailnet-only.
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, lib, pkgs, hostPlatform, ... }:
 let
   cfg = config.workstation.voiceFront;
   src = pkgs.stdenvNoCC.mkDerivation {
@@ -28,7 +23,9 @@ let
     exec bash ${../../../voice-front/speech-api.sh}
   '';
 in
-{
+# Linux only: nix-darwin (apollo, atlas) has no networking.firewall option, and a
+# missing option errors even under mkIf false (olympus-lib AGENTS.md).
+lib.optionalAttrs hostPlatform.isLinux {
   options.workstation.voiceFront = {
     enable = lib.mkEnableOption "the OpenAI-compatible speech shim (Qwen3-TTS + Parakeet) on the tailnet";
     host = lib.mkOption {
