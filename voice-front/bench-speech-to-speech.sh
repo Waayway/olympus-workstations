@@ -115,7 +115,28 @@ if [ "$(uname -s)" = Linux ] && ! command -v nvidia-smi >/dev/null 2>&1; then
             --responses_api_api_key "")
 fi
 
-if [ "${DEMO:-0}" = 1 ]; then
+if [ "${SERVE:-0}" = 1 ]; then
+  # Realtime server only, reachable from other machines (no audio, no demo UI):
+  # what `voice-front-realtime` (modules/workstation/apps/voice-front.nix) runs and
+  # what the owner runs by hand for voice-front/realtime-probe.sh. The server has
+  # NO authentication and binds to 127.0.0.1 unless told otherwise
+  # (RealtimeServerArguments --host/--port), so HOST defaults to 0.0.0.0 here and
+  # the firewall must keep it tailnet-only (the NixOS option opens 8765 on
+  # tailscale0 only). Override with HOST=<tailnet ip> to bind a single address.
+  S2S_HOST=${HOST:-0.0.0.0}
+  S2S_PORT=${PORT:-8765}
+  case "$S2S_PORT" in '' | *[!0-9]*) echo "PORT must be a number, got '$S2S_PORT'"; exit 1 ;; esac
+  echo
+  echo "Serving the Realtime API on ws://$S2S_HOST:$S2S_PORT/v1/realtime (no auth; keep it tailnet-only)."
+  echo "Probe it:  voice-front/realtime-probe.sh ws://<this host>:$S2S_PORT/v1/realtime"
+  echo
+  # Background + wait so SIGTERM/SIGINT reach the EXIT trap (it stops llama-server).
+  trap 'exit 143' TERM INT
+  speech-to-speech serve --host "$S2S_HOST" --port "$S2S_PORT" \
+    "${LLM_ARGS[@]+"${LLM_ARGS[@]}"}" &
+  S2S_PID=$!
+  wait "$S2S_PID"
+elif [ "${DEMO:-0}" = 1 ]; then
   # Browser demo: backend in the background, demo UI in the foreground.
   # Open http://localhost:7860 on this machine (browsers only give the page the
   # mic on localhost or HTTPS); from elsewhere use `tailscale serve 7860`.
