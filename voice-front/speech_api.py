@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import io
 import os
+import shutil
+import subprocess
 import traceback
 from typing import Any
 
@@ -73,6 +75,37 @@ def _pcm_to_wav(pcm: bytes, rate: int) -> bytes:
     return buf.getvalue()
 
 
+_CONTAINERS = {
+    "mp3": (["-f", "mp3"], "audio/mpeg"),
+    "opus": (["-f", "ogg", "-c:a", "libopus", "-b:a", "64k"], "audio/ogg"),
+    "ogg": (["-f", "ogg", "-c:a", "libopus", "-b:a", "64k"], "audio/ogg"),
+}
+
+
+def _encode(pcm: bytes, rate: int, fmt: str) -> tuple[bytes, str]:
+    """Encode mono PCM16 into the format the caller asked for.
+
+    Players decode by container, so raw PCM answered to an mp3/opus request
+    plays as silence. mp3 and opus go through ffmpeg; wav (and anything
+    unknown, or ffmpeg missing or failing) answers a real WAV file instead.
+    """
+    fmt = (fmt or "wav").strip().lower()
+    spec = _CONTAINERS.get(fmt)
+    ffmpeg = shutil.which("ffmpeg")
+    if spec is None or ffmpeg is None:
+        return _pcm_to_wav(pcm, rate), "audio/wav"
+    args, media_type = spec
+    proc = subprocess.run(
+        [ffmpeg, "-hide_banner", "-loglevel", "error",
+         "-f", "s16le", "-ar", str(rate), "-ac", "1", "-i", "pipe:0",
+         *args, "pipe:1"],
+        input=pcm, capture_output=True, check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout:
+        return _pcm_to_wav(pcm, rate), "audio/wav"
+    return proc.stdout, media_type
+
+
 def _resample(arr: np.ndarray, sr_in: int, sr_out: int) -> np.ndarray:
     if sr_in == sr_out:
         return arr
@@ -113,10 +146,10 @@ async def _speech(payload: dict):
         pcm = arr.astype(np.int16)  # already integer-scaled
     else:
         pcm = (np.clip(arr, -1.0, 1.0) * 32767.0).astype(np.int16)
-    fmt = str(payload.get("response_format", "wav")).lower()
-    if fmt in ("wav", "wav48", "wav24"):
-        return Response(_pcm_to_wav(pcm.tobytes(), int(sr)), media_type="audio/wav")
-    return Response(pcm.tobytes(), media_type="audio/pcm")
+    body, media_type = _encode(
+        pcm.tobytes(), int(sr), str(payload.get("response_format", "wav"))
+    )
+    return Response(body, media_type=media_type)
 
 
 @app.post("/v1/audio/transcriptions")
