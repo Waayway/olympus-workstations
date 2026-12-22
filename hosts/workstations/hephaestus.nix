@@ -44,6 +44,9 @@
     programs.games.melonds.enable = true;
     # Speech shim on the same GPU/CPU stack the desk front uses; tailnet-only.
     workstation.voiceFront.enable = true;
+    # Streaming speech-to-speech Realtime server (ws :8765, tailnet-only, no auth):
+    # the first start builds its venv, which downloads a few GB (voice-front/README.md).
+    workstation.voiceFront.realtime.enable = true;
     # Started with the Hyprland session (modules/workstation/desktop/hyprland/autostart.nix):
     # Steam in the tray, and High Tide (TIDAL) on the music workspace.
     workstation.autostart = [
