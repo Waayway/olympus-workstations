@@ -60,6 +60,15 @@ lib.optionalAttrs hostPlatform.isLinux {
     };
     realtime = {
       enable = lib.mkEnableOption "the speech-to-speech OpenAI Realtime server (ws /v1/realtime, no auth) on the tailnet";
+      autostart = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Start the Realtime server at boot. Off by default: it holds the GPU and
+          RAM, so it is started and stopped from the Quickshell system menu
+          (services/VoiceFront.qml) when wanted, e.g. not while gaming.
+        '';
+      };
       host = lib.mkOption {
         type = lib.types.str;
         default = "0.0.0.0";
@@ -102,7 +111,7 @@ lib.optionalAttrs hostPlatform.isLinux {
     (lib.mkIf cfg.realtime.enable {
       systemd.services.voice-front-realtime = {
         description = "speech-to-speech OpenAI Realtime server (Silero VAD, Parakeet STT, llama-server LLM, Qwen3-TTS)";
-        wantedBy = [ "multi-user.target" ];
+        wantedBy = lib.optional cfg.realtime.autostart "multi-user.target";
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         # The shim's PATH, plus what bench-speech-to-speech.sh calls that a unit
@@ -124,6 +133,20 @@ lib.optionalAttrs hostPlatform.isLinux {
       };
       # Tailnet-only: the Realtime API is unauthenticated.
       networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ cfg.realtime.port ];
+    })
+    # The Quickshell system menu starts and stops the two units (services/VoiceFront.qml),
+    # as the desktop user and without a password prompt; nothing else is allowed by this.
+    (lib.mkIf (cfg.enable || cfg.realtime.enable) {
+      security.polkit.extraConfig = ''
+        polkit.addRule(function(action, subject) {
+          var units = ["voice-front-realtime.service", "voice-front-shim.service"];
+          if (action.id == "org.freedesktop.systemd1.manage-units" &&
+              units.indexOf(action.lookup("unit")) >= 0 &&
+              subject.user == "waayway" && subject.local && subject.active) {
+            return polkit.Result.YES;
+          }
+        });
+      '';
     })
   ];
 }
