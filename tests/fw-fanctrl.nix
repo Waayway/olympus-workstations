@@ -4,7 +4,7 @@
 # config.json with builtins.readFile at eval time -- an import-from-derivation
 # Lodestar's builder, run with --option allow-import-from-derivation false, rejects),
 # the unit renders with our strategies, and non-Framework hosts get none of it. Only
-# nixosConfigurations is iterated, like tests/haru.nix -- darwinConfigurations.atlas has
+# nixosConfigurations is iterated, like tests/lodestar-hosts.nix -- darwinConfigurations.atlas has
 # its own unrelated, pre-existing eval landmine (see AGENTS.md) that a plain `or false`
 # probe over every host would otherwise trip.
 {

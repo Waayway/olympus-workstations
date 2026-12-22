@@ -2,9 +2,39 @@ args@{
   pkgs,
   lib,
   tools,
+  inputs,
   ...
 }:
 let
+  # Dunlin's own flake only ships the binary; the launcher entry and the icon (the app's
+  # Wayland app_id is `dunlin`, so StartupWMClass groups its window) are added here.
+  # x86_64-linux only, like the package.
+  dunlinPkg = inputs.dunlin.packages.x86_64-linux.dunlin;
+  dunlin = pkgs.symlinkJoin {
+    name = "dunlin-${dunlinPkg.version}";
+    paths = [
+      dunlinPkg
+      (pkgs.makeDesktopItem {
+        name = "dunlin";
+        desktopName = "Dunlin";
+        genericName = "TIDAL client";
+        comment = "Unofficial native TIDAL client";
+        exec = "dunlin";
+        icon = "dunlin";
+        categories = [
+          "Audio"
+          "AudioVideo"
+          "Player"
+        ];
+        startupWMClass = "dunlin";
+      })
+      (pkgs.runCommandLocal "dunlin-icon" { } ''
+        install -Dm644 ${inputs.dunlin}/assets/icons/dunlin.svg \
+          $out/share/icons/hicolor/scalable/apps/dunlin.svg
+      '')
+    ];
+    meta.mainProgram = "dunlin";
+  };
   blenderVersion = "5.1.1";
   blenderTarball = pkgs.fetchzip {
     url = "https://download.blender.org/release/Blender${lib.versions.majorMinor blenderVersion}/blender-${blenderVersion}-linux-x64.tar.xz";
@@ -84,6 +114,7 @@ tools.mkAppCategory args {
     # view: SONE and tidal-hifi are browsers and lag). Started with the session on
     # hephaestus (workstation.autostart). docs/gaming.md compares the options.
     high-tide.linux = [ pkgs.high-tide ];
+    dunlin.linux = lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [ dunlin ];
     obs = {
       linux = [ pkgs.obs-studio ];
       darwinCasks = [ "obs" ];

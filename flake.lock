@@ -53,6 +53,28 @@
         "type": "github"
       }
     },
+    "dunlin": {
+      "inputs": {
+        "nixpkgs": [
+          "olympus-lib",
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1796319713,
+        "narHash": "sha256-kTl/NT4/x+4xB1qEr1PFCXLmbYqVrZve+CkzGRm/A5w=",
+        "owner": "Waayway",
+        "repo": "dunlin",
+        "rev": "cba727fe068d2f0a4e82de42d93bb150731e4fa4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Waayway",
+        "repo": "dunlin",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": "nixpkgs-lib"
@@ -472,6 +494,7 @@
     "root": {
       "inputs": {
         "companion-modules": "companion-modules",
+        "dunlin": "dunlin",
         "home-manager": [
           "olympus-lib",
           "home-manager"
@@ -504,6 +527,27 @@
           "olympus-lib",
           "opnix"
         ]
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "dunlin",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794476126,
+        "narHash": "sha256-KBjfmgZIUqBpjsemRKp4GvrCf8DlNsldkmxphh4X9oo=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "d1e30fd696e1151603aa8adaa8f6b8c604fe3eb0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
       }
     },
     "systems": {

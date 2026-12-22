@@ -16,7 +16,7 @@ See `AGENTS.md` for the machine table, the module layout and the rules.
 Filtered from `Waayway/nixos-config` (`git filter-repo`, 2026-12-09) to only
 the paths that make up this repo (`hosts/workstations/`,
 `modules/workstation/`, `wallpapers/`, `lib/mkDarwin.nix`,
-`tools/mkAppCategory.nix`, `pkgs/speech-cpp/`, `docs/gaming.md`,
-`tests/haru.nix`), so `git blame` on anything here still points at the real
+`tools/mkAppCategory.nix`, `docs/gaming.md`,
+`pkgs/speech-cpp/`, `tests/haru.nix`; both since removed), so `git blame` on anything here still points at the real
 commit that wrote it. The full, unfiltered history (every host, every commit,
 including the servers) stays at `Waayway/nixos-config`.

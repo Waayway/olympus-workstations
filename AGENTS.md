@@ -28,8 +28,7 @@ work laptop (`14m2max`).
   that knows macOS 27), `nix-flatpak`, `companion-modules`. Outputs come from `systems.nix`
   (`nixosConfigurations`, `darwinConfigurations`), `lodestar.hosts` (the server's runtime
   host list for this repo, `lodestar.lib.hostsFrom` over those two), plus
-  `checks.haru` (Haru on hephaestus, `tests/haru.nix`) and `checks.lodestar-hosts`
-  (`tests/lodestar-hosts.nix`).
+  `checks.lodestar-hosts` (`tests/lodestar-hosts.nix`).
 - `hosts/workstations/<name>.nix`: one file per machine, same format as before
   the split (`system`, `user`, `type`, `tags`, `channel`, `fleet`, `options`,
   `config`).
@@ -60,13 +59,9 @@ work laptop (`14m2max`).
   `lodestar.agent.tokenFile` path every host of this repo uses (see "Lodestar"
   below and `docs/lodestar.md`).
 - `wallpapers/`: referenced by `modules/workstation/desktop/wallpapers_home.nix`.
-- `pkgs/speech-cpp/`: not in nixpkgs, packaged locally for Haru
-  (`modules/workstation/apps/haru.nix`, hephaestus); the overlay lives in
-  `systems.nix`.
 - `docs/gaming.md`: hephaestus, Steam/Heroic/CachyOS-style tuning.
 - `docs/lodestar.md`: the shared token path, where its 1Password item lives,
   and the exact commands to create and place it on a Mac and on Linux.
-- `tests/haru.nix`: evaluation check of Haru on hephaestus.
 - `tests/lodestar-hosts.nix`: evaluation check of `lodestar.hosts`.
 
 ## Rules (restated from `olympus-lib/AGENTS.md`; apply here too)

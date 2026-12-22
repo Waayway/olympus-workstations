@@ -42,13 +42,10 @@
     programs.games.minecraft.enable = true;
     # Nintendo DS: melonDS (melonds.nix).
     programs.games.melonds.enable = true;
-    # Started with the Hyprland session (modules/workstation/desktop/hyprland/autostart.nix):
-    # Steam in the tray, and High Tide (TIDAL) on the music workspace.
-    # Haru-4B on the 9070 XT, started by hand with `haru` or the launcher entry
-    # (modules/workstation/apps/haru.nix); nothing runs until then.
-    workstation.haru.enable = true;
     # Speech shim on the same GPU/CPU stack the desk front uses; tailnet-only.
     workstation.voiceFront.enable = true;
+    # Started with the Hyprland session (modules/workstation/desktop/hyprland/autostart.nix):
+    # Steam in the tray, and High Tide (TIDAL) on the music workspace.
     workstation.autostart = [
       "steam -silent"
       "high-tide"

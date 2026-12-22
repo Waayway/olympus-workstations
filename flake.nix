@@ -31,6 +31,12 @@
 
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
+    # Dunlin, the native TIDAL client (workstation.apps.media.dunlin, Linux).
+    dunlin = {
+      url = "github:Waayway/dunlin";
+      inputs.nixpkgs.follows = "olympus-lib/nixpkgs";
+    };
+
     # Companion modules for the Stream Deck (mangohud, linux-media); their flake
     # builds the folder streamdeck.nix hands to Companion. `nix flake update
     # companion-modules`.
@@ -59,15 +65,6 @@
         # peers by. Without it the server refuses the whole list ("host X has no
         # Tailscale identity").
         tailnet = "tail41ca60.ts.net";
-      };
-
-      # Evaluation check of Haru on hephaestus (tests/haru.nix): the unit exists
-      # where the option is on, nothing wants it, it listens on loopback only, and
-      # hosts without the option get none of it.
-      checks.x86_64-linux.haru = import ./tests/haru.nix {
-        pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
-        inherit lib;
-        inherit (inputs.self) nixosConfigurations;
       };
 
       # Evaluation check of fw-fanctrl on hermes (tests/fw-fanctrl.nix): the option is
