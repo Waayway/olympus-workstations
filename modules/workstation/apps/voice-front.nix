@@ -50,9 +50,11 @@ lib.optionalAttrs hostPlatform.isLinux {
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
-      # A unit's PATH has neither: the wrapper runs `bash`, speech-api.sh runs `nix`.
+      # A unit's PATH has neither: the wrapper runs `bash`, speech-api.sh runs `nix`,
+      # and the shim shells out to ffmpeg to encode mp3/opus.
       path = [
         pkgs.bash
+        pkgs.ffmpeg
         config.nix.package
       ];
       serviceConfig = {

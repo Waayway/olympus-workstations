@@ -27,4 +27,9 @@ if [ "$(uname -s)" = Linux ]; then
   export LD_LIBRARY_PATH="$CC_LIB/lib:$ZLIB_LIB/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 fi
 
-exec "$VENV/bin/uvicorn" speech_api:app --app-dir "$APP_DIR" --host "$HOST" --port "$PORT"
+# mp3/opus replies are encoded with ffmpeg: take it from PATH (the service puts
+# it there), else from nixpkgs. Without it the shim would answer wav.
+if command -v ffmpeg >/dev/null 2>&1; then
+  exec "$VENV/bin/uvicorn" speech_api:app --app-dir "$APP_DIR" --host "$HOST" --port "$PORT"
+fi
+exec nix shell nixpkgs#ffmpeg -c "$VENV/bin/uvicorn" speech_api:app --app-dir "$APP_DIR" --host "$HOST" --port "$PORT"
