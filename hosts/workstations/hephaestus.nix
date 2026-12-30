@@ -30,6 +30,11 @@
       office.enable = true;
       utilities.enable = true;
       fabrication.enable = true;
+      # KiCad only.
+      electronics = {
+        enable = true;
+        arduino.enable = false;
+      };
       # Bitfocus Companion for the Stream Deck (web UI on http://localhost:8000).
       streamdeck.enable = true;
     };

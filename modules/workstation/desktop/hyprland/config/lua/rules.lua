@@ -17,3 +17,6 @@ hl.window_rule({ name = "steam-game-workspace", match = { class = "^(steam_app_.
 
 -- Small utility windows float.
 hl.window_rule({ name = "bluetooth-float", match = { class = "^(com.ezratweaver.AdwBluetooth)$" }, float = true })
+-- KiCad runs natively on Wayland, sharp and at the right size on a scaled monitor. Its dialogs
+-- float by themselves, except the first-start wizard, which has no parent window.
+hl.window_rule({ name = "kicad-setup-float", match = { class = "^(kicad)$", title = "^(KiCad Setup)$" }, float = true, center = true })
