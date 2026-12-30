@@ -56,6 +56,9 @@
     programs.games.dolphin.enable = true;
     # Archipelago randomizer launcher (archipelago.nix).
     programs.games.archipelago.enable = true;
+    # Anime games: the Nadare launcher (nadare.nix).
+    programs.games.nadare.enable = true;
+    programs.games.nadare.scopebuddyGames.silverpalace = "Silver Palace";
     # Speech shim on the same GPU/CPU stack the desk front uses; tailnet-only.
     workstation.voiceFront.enable = true;
     # Streaming speech-to-speech Realtime server (ws :8765, tailnet-only, no auth):

@@ -55,7 +55,12 @@ lib.optionalAttrs hostPlatform.isLinux {
 
       hypr="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr"
       primary="$(cat "$hypr/primary-monitor" 2>/dev/null || true)"
-      hdr="''${SCB_HDR:-$(cat "$hypr/primary-monitor-hdr" 2>/dev/null || echo 0)}"
+      hdr="$(cat "$hypr/primary-monitor-hdr" 2>/dev/null || echo 0)"
+      # Nadare's games run SDR (it sets DXVK_HDR=0 itself), so the monitor stays SDR too.
+      case "$command" in
+        *io.github.frostlinuxdev.Nadare*) hdr=0 ;;
+      esac
+      hdr="''${SCB_HDR:-$hdr}"
 
       if [ -n "$primary" ]; then
         SCB_AUTO_RES=1
@@ -98,6 +103,14 @@ lib.optionalAttrs hostPlatform.isLinux {
         done
       }
       scb_optiscaler
+
+      # Nadare (games/nadare.nix) from a Steam shortcut: without Steam's overlay in LD_PRELOAD.
+      # Nadare passes it on to the host's flatpak, which starts the game's container; outside
+      # Steam's FHS environment the overlay finds no libGL.so.1 and flatpak dies on it ("error
+      # while loading shared libraries"). The Steam overlay does not work in these games.
+      case "$command" in
+        *io.github.frostlinuxdev.Nadare*) SCB_NESTEDFIX=0 ;;
+      esac
 
       # Unmanaged, for trying things without a rebuild (PROTON_LOG=1, extra flags).
       if [ -f "$HOME/.config/scopebuddy/local.conf" ]; then
