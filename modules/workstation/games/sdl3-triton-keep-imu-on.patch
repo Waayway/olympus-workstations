@@ -1,0 +1,21 @@
+--- a/src/joystick/hidapi/SDL_hidapi_steam_triton.c	2026-12-24 16:16:04.321726355 +0100
++++ b/src/joystick/hidapi/SDL_hidapi_steam_triton.c	2026-12-24 16:16:04.325278685 +0100
+@@ -485,6 +485,7 @@
+ }
+ 
+ static bool HIDAPI_DriverSteamTriton_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble);
++static bool HIDAPI_DriverSteamTriton_SetSensorsEnabled(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, bool enabled);
+ 
+ static bool HIDAPI_DriverSteamTriton_UpdateDevice(SDL_HIDAPI_Device *device)
+ {
+@@ -499,6 +500,10 @@
+         Uint64 now = SDL_GetTicks();
+         if (!ctx->last_lizard_update || (now - ctx->last_lizard_update) >= 3000) {
+             DisableSteamTritonLizardMode(device->dev);
++            if (ctx->report_sensors) {
++                // Steam turns the IMU off when it activates a controller layout
++                HIDAPI_DriverSteamTriton_SetSensorsEnabled(device, joystick, true);
++            }
+             ctx->last_lizard_update = now;
+         }
+ 
