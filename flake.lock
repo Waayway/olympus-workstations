@@ -62,11 +62,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796319713,
-        "narHash": "sha256-kTl/NT4/x+4xB1qEr1PFCXLmbYqVrZve+CkzGRm/A5w=",
+        "lastModified": 1798271525,
+        "narHash": "sha256-6u2uaERTrcgv32suu0h/yPGs/2x1teYbMXqXA6t469k=",
         "owner": "Waayway",
         "repo": "dunlin",
-        "rev": "cba727fe068d2f0a4e82de42d93bb150731e4fa4",
+        "rev": "7ce20dc107a39df370143a5dbc99d4671dc49452",
         "type": "github"
       },
       "original": {

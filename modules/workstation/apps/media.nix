@@ -110,10 +110,8 @@ tools.mkAppCategory args {
     tidal = {
       darwinCasks = [ "tidal" ];
     };
-    # TIDAL on Linux: High Tide, a GTK4/libadwaita client (a real toolkit app, not a web
-    # view: SONE and tidal-hifi are browsers and lag). Started with the session on
+    # TIDAL on Linux: Dunlin, a native client (not a web view). Started with the session on
     # hephaestus (workstation.autostart). docs/gaming.md compares the options.
-    high-tide.linux = [ pkgs.high-tide ];
     dunlin.linux = lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [ dunlin ];
     obs = {
       linux = [ pkgs.obs-studio ];

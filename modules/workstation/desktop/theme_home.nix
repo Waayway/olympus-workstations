@@ -83,7 +83,7 @@ lib.optionalAttrs hostPlatform.isLinux (
     gtk = {
       enable = true;
       # Dark preference for apps that ignore the theme: dconf color-scheme = prefer-dark,
-      # which xdg-desktop-portal-gtk hands to libadwaita (GTK4, e.g. High Tide) and
+      # which xdg-desktop-portal-gtk hands to libadwaita (GTK4) and
       # Electron/Chromium apps as org.freedesktop.appearance color-scheme.
       colorScheme = "dark";
       theme = {

@@ -48,10 +48,10 @@
     # the first start builds its venv, which downloads a few GB (voice-front/README.md).
     workstation.voiceFront.realtime.enable = true;
     # Started with the Hyprland session (modules/workstation/desktop/hyprland/autostart.nix):
-    # Steam in the tray, and High Tide (TIDAL) on the music workspace.
+    # Steam in the tray, and Dunlin (TIDAL) on the music workspace.
     workstation.autostart = [
       "steam -silent"
-      "high-tide"
+      "dunlin"
     ];
     # TrueNAS at /store and /archive (automounted, boot never waits for it).
     workstation.storage.homelab.enable = true;

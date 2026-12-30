@@ -37,7 +37,7 @@ and the measuring section says how to check it.
   It comes from nixpkgs-unstable; the stable nixpkgs does not have it.
 - `modules/workstation/desktop/hyprland/autostart.nix` (`workstation.autostart`): commands
   started with the Hyprland session, per host. hephaestus starts `steam -silent` (Steam in
-  the tray) and `high-tide` (TIDAL, below).
+  the tray) and `dunlin` (TIDAL, below).
 - `modules/workstation/storage/homelab.nix` (`workstation.storage.homelab.enable`):
   TrueNAS at `/store` and `/archive`, automounted on first access.
 
@@ -188,7 +188,7 @@ with that file (pages, buttons and connections), so export first if you edited i
 
 Plasma themes everything; on Hyprland each toolkit gets it from `desktop/theme_home.nix`:
 
-- GTK4/libadwaita (High Tide) and Electron/Chromium (Heroic, Discord) follow the portal's
+- GTK4/libadwaita apps and Electron/Chromium (Heroic, Discord) follow the portal's
   `org.freedesktop.appearance color-scheme`, which xdg-desktop-portal-gtk reads from dconf.
   `gtk.colorScheme = "dark"` sets it; without it they are light.
 - Qt (Qt5 and Qt6): qt6ct/qt5ct as the platform theme, the Breeze style, and a Tokyo Night
@@ -285,13 +285,15 @@ Hyprland can stay installed and selectable from tuigreet.
 
 ## TIDAL
 
-High Tide, started with the session onto the music workspace (`workstation.autostart`,
-`rules.lua`; `silent`, so logging in does not jump to it). It is the `high-tide` app in
-`workstation.apps.media`, so every host with `media` enabled gets it, the laptop too.
+Dunlin (`github:Waayway/dunlin`, Rust and gpui, its own flake input), started with the
+session onto the music workspace (`workstation.autostart`, `rules.lua`; `silent`, so logging
+in does not jump to it). It is the `dunlin` app in `workstation.apps.media`, so every x86_64
+Linux host with `media` enabled gets it, the laptop too. Update: `nix flake update dunlin`.
+It replaced High Tide.
 
 **Why not a web view.** The first pick here was SONE, described as "native". Only its
 backend is Rust: the interface is a React page in a Tauri webview, so it is a browser and
-lags like one. tidal-hifi is Electron, the same thing. The candidates below are the ones
+lags like one. tidal-hifi is Electron, the same thing. The alternatives below are the ones
 packaged in nixpkgs that draw their own interface with a real toolkit (all need a TIDAL
 subscription):
 
@@ -302,19 +304,17 @@ subscription):
 - **Tonearm** (`pkgs.tonearm`, GTK4/libadwaita with Go, GPL-3.0, beta since January):
   a compiled binary, so likely the lightest on start-up and memory. Gapless, MPRIS,
   background playback, lyrics, plays at the highest quality it is offered (24-bit/48 kHz).
-  Younger, fewer settings. Swap it in if High Tide is still too slow: `pkgs.tonearm` in
-  `media.nix`, the command `tonearm`, the class `dev.dergs.Tonearm` in `rules.lua`.
+  Younger, fewer settings. To swap it in: `pkgs.tonearm` in `media.nix`, the command
+  `tonearm`, the class `dev.dergs.Tonearm` in `rules.lua`.
 - **SONE** (`pkgs.sone`, Tauri webview), **tidal-hifi** (Electron): the web-view ones,
   left out. (This repo had tidal-hifi with the TidaLuna mod before; commit f7478db
   replaced both with OxiTide.)
 - **OxiTide** is installed through Flatpak on every `media` host as before: Rust and GTK4,
   freeware but not open source, so it was not considered a candidate.
 
-Not tested on hardware: whether High Tide's window class is its application id
-(`io.github.nokse22.high-tide`; the workspace rule depends on it, check with
-`hyprctl clients`), and the keyring. The session starts through greetd's `initial_session`,
-which logs in without a password, so gnome-keyring may still be locked when High Tide
-starts and ask for its password once.
+The workspace rule matches Dunlin's Wayland app_id, `dunlin` (check with `hyprctl clients`).
+The session starts through greetd's `initial_session`, which logs in without a password, so
+gnome-keyring may still be locked when Dunlin starts and ask for its password once.
 
 ## Steam on Hyprland
 
@@ -349,7 +349,7 @@ session.
 What it costs: there is one scale for all monitors, so Steam is the right size on the Acer
 (2), 25% too big but sharp on the LG (1.6) and a bit small on the TV (2.5); change the number
 to favour another. Every XWayland-only program is drawn at 1x and is tiny (Wayland-native
-ones are not: Firefox, Discord, High Tide, the bar). Proton games started outside gamescope
+ones are not: Firefox, Discord, Dunlin, the bar). Proton games started outside gamescope
 now see the monitor's real resolution instead of the scaled one, which is what they want.
 The cursor over Steam and other XWayland windows: `home.pointerCursor` (theme_home.nix)
 puts the Rosé Pine XCursor theme in `~/.icons` (Steam's container sees the home folder and
