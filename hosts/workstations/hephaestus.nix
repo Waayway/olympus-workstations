@@ -15,6 +15,11 @@
 
   options = {
     workstation.apps = {
+      # Strata (local models) only.
+      ai = {
+        enable = true;
+        opencode.enable = false;
+      };
       browsers.enable = true;
       communication = {
         enable = true;
