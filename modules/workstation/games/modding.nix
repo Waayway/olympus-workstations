@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  upkgs,
   hostPlatform,
   ...
 }:
@@ -20,11 +21,16 @@
 # Heroic and Lutris games, downloads OptiScaler releases and copies one into the game's
 # exe folder (originals backed up in OptiScalerBackup/). ScopeBuddy then sets the DLL
 # override that Wine needs for it (scb.conf), so no launch option changes.
+#
+# Satisfactory Mod Manager installs mods from ficsit.app, with their dependencies and the
+# Satisfactory Mod Loader; its desktop entry handles smmanager:// links ("Install" on the
+# site). From nixpkgs-unstable: 26.05 is still on 3.0.7.
 lib.optionalAttrs hostPlatform.isLinux {
   config = lib.mkIf (config.programs.games.enable && !hostPlatform.isServer) {
     environment.systemPackages = [
       pkgs.limo
       pkgs.optitux
+      upkgs.satisfactorymodmanager
     ];
   };
 }
