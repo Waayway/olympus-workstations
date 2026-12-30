@@ -54,6 +54,8 @@
     programs.games.melonds.enable = true;
     # GameCube and Wii: Dolphin (dolphin.nix).
     programs.games.dolphin.enable = true;
+    # Archipelago randomizer launcher (archipelago.nix).
+    programs.games.archipelago.enable = true;
     # Speech shim on the same GPU/CPU stack the desk front uses; tailnet-only.
     workstation.voiceFront.enable = true;
     # Streaming speech-to-speech Realtime server (ws :8765, tailnet-only, no auth):
