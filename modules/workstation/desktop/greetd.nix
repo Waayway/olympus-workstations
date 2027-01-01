@@ -1,6 +1,5 @@
 {
   pkgs,
-  currentUser,
   lib,
   hostPlatform,
   ...
@@ -16,15 +15,15 @@ lib.optionalAttrs hostPlatform.isLinux (
       # Enable Display Manager
       services.greetd = {
         enable = true;
-        restart = false;
 
+        # No initial_session (autologin): the password typed in tuigreet is what unlocks
+        # the GNOME "Login" keyring, through greetd's PAM service. That keyring holds the
+        # password of the Default Keyring, so one password opens both. With autologin,
+        # hyprlock and then each keyring asked for it separately. Needs the Login
+        # keyring's password to be the account password.
         settings = {
-          initial_session = {
-            command = "${session}";
-            user = "${currentUser.name}";
-          };
           default_session = {
-            command = "${tuigreet} --greeting 'Welcome to NixOS!' --asterisks --remember --remember-user-session --time --cmd ${session}";
+            command = "${tuigreet} --greeting 'Welcome to NixOS!' --asterisks --remember --time --cmd ${session}";
             user = "greeter";
           };
         };

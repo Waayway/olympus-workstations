@@ -313,8 +313,8 @@ subscription):
   freeware but not open source, so it was not considered a candidate.
 
 The workspace rule matches Dunlin's Wayland app_id, `dunlin` (check with `hyprctl clients`).
-The session starts through greetd's `initial_session`, which logs in without a password, so
-gnome-keyring may still be locked when Dunlin starts and ask for its password once.
+Its TIDAL login is in gnome-keyring, which the password typed in tuigreet unlocks
+(`desktop/greetd.nix`; the Login keyring must have the account password).
 
 ## Steam on Hyprland
 
