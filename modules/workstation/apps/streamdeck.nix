@@ -6,7 +6,7 @@ args@{
 }:
 # The Stream Deck: Bitfocus Companion, which turns its buttons into actions (MangoHud's
 # mangoapp settings, Discord, music). Not in the stable nixpkgs, and nixpkgs-unstable is
-# still on 5.0.5, so companion_lib.nix packages the current release on top of unstable's
+# still on 5.1.4, so companion_lib.nix packages the current release on top of unstable's
 # tooling (`upkgs`). The package is the headless build: a Node process with a web
 # UI on http://localhost:8000, where you set up buttons and pages. It runs as a user
 # service, started at login. The Stream Deck needs permission to its USB

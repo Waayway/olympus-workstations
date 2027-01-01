@@ -14,13 +14,13 @@
 let
   scopebuddy = pkgs.stdenvNoCC.mkDerivation rec {
     pname = "scopebuddy";
-    version = "1.5.0";
+    version = "1.5.1";
 
     src = pkgs.fetchFromGitHub {
       owner = "OpenGamingCollective";
       repo = "ScopeBuddy";
       rev = version;
-      hash = "sha256-Z4KE6Qs5dcNdoEra1sx69I8EsxztAeVNGgO0ltYz7r0=";
+      hash = "sha256-+O+DifgDFLg0OEJPdFb6EcgfGmQu/uDycNWsTzDm+pc=";
     };
 
     nativeBuildInputs = [ pkgs.makeWrapper ];

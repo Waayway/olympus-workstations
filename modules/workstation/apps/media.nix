@@ -35,10 +35,10 @@ let
     ];
     meta.mainProgram = "dunlin";
   };
-  blenderVersion = "5.1.1";
+  blenderVersion = "5.3.1";
   blenderTarball = pkgs.fetchzip {
     url = "https://download.blender.org/release/Blender${lib.versions.majorMinor blenderVersion}/blender-${blenderVersion}-linux-x64.tar.xz";
-    hash = "sha256-y8BMPyM7KYI8rd+12zMIcR9rLM/T1NoqCKJ8o5hxlzg=";
+    hash = "sha256-GSCahxfujaeaPmqVTmRUFsApk7t+8y0YAA6u646aHis=";
   };
   blenderOfficial = pkgs.buildFHSEnv {
     name = "blender";

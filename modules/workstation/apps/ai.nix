@@ -10,10 +10,10 @@ let
   # downloads the one for the graphics card to ~/.local/share/strata, and that runs inside
   # this same FHS environment. Update the app by bumping version and hash here (the store is
   # read-only, so its own app update cannot work; engine updates from the app do).
-  strataVersion = "0.2.44";
+  strataVersion = "0.2.48";
   strataSrc = pkgs.fetchurl {
     url = "https://github.com/Niko1221/Strata/releases/download/v${strataVersion}/Strata-${strataVersion}-linux-x86_64.AppImage";
-    hash = "sha256-h8VgEL8X8Z3cZAqIr563XP/R+gam26+0DBE69diq9Hs=";
+    hash = "sha256-Kk5TZvP9/rxPBAMF/uzikp3QW/czLnNr8EwM0PWu+u0=";
   };
   strataContents = pkgs.appimageTools.extract {
     pname = "strata";

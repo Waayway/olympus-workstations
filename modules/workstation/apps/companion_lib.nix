@@ -1,10 +1,10 @@
-# Bitfocus Companion 5.1.3, packaged here because nixpkgs-unstable is still on 5.0.5.
+# Bitfocus Companion 5.1.5, packaged here because nixpkgs-unstable is still on 5.1.4.
 # Based on nixpkgs' pkgs/by-name/bi/bitfocus-companion/package.nix (MIT, maintainer
 # tiebe); changed: the version and hashes, the bundled Stream Deck surface module (the
 # URL moved; dart-sass and its patch are gone because the web UI dropped sass-embedded;
 # the new legal-artifact step of the build script is skipped), and
 # companion-missing-hashes.json, regenerated for this release's yarn.lock
-# with `yarn-berry-fetcher missing-hashes yarn.lock` (the one in nixpkgs is for 5.0.5).
+# with `yarn-berry-fetcher missing-hashes yarn.lock` (the one in nixpkgs is for its own version).
 #
 # To update: bump `version`, the source hash and the two surface modules from
 # assets/builtin-surface-modules.json in the release (tarSha is hex; convert with
@@ -53,7 +53,7 @@ in
 
 stdenv.mkDerivation rec {
   pname = "bitfocus-companion";
-  version = "5.1.3";
+  version = "5.1.5";
 
   __structuredAttrs = true;
   strictDeps = true;
@@ -62,7 +62,7 @@ stdenv.mkDerivation rec {
     owner = "bitfocus";
     repo = "companion";
     tag = "v${version}";
-    hash = "sha256-drg4hvKL2yB+kg4BjOo7yg38UgOE0gUupMee4PAQD2w=";
+    hash = "sha256-4igr5IcOYx74iO59ylZHrvr0bs/KFTbZX2gT+e4cDPQ=";
   };
 
   postPatch = ''
@@ -120,7 +120,7 @@ stdenv.mkDerivation rec {
 
   offlineCache = yarn-berry.fetchYarnBerryDeps {
     inherit src missingHashes;
-    hash = "sha256-tUSNx846Lc3Gjgd+mgUfWFmsYgbnrDtd2aW1d2VhcUk=";
+    hash = "sha256-3aj69kSZNyeV/tK7mrZioFNbWdsyQkyt2KmhBGbYTLc=";
   };
 
   env = {
