@@ -27,7 +27,12 @@ tools.mkAppCategory args {
       # From nixpkgs-unstable on Linux: the 26.05 package patchelfs the Discord binary, so
       # Krisp refuses to load (KRISP_INIT_ERROR_UNSIGNED). Unstable runs the unpatched
       # binary in an FHS env and ships the modules (discord_krisp included) from Nix.
-      linux = [ discord ];
+      # Phoenix, Discord's new Rust client (Nitro early access), is a separate package
+      # beside it: the in-app "Switch to Phoenix" needs the updater, which is off here.
+      linux = [
+        discord
+        upkgs.discord-phoenix
+      ];
       # The nixpkgs darwin build adds the Discord modules into the .app after signing,
       # so macOS reports "Discord.app is damaged" (invalid sealed resources). The cask
       # ships Discord's own signed, notarised app.
